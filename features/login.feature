@@ -24,6 +24,11 @@ Feature: Sign in
       |                    |            | Email and password are required.          |
       | locked@example.com | Passw0rd!  | Your account is locked. Contact support.  |
 
+  Scenario: Gmail address is not accepted for sign-in
+    When I sign in with "demo@gmail.com" and "Passw0rd!"
+    Then I should see the sign-in error "Invalid email or password."
+    And I should stay on the sign-in page
+
   Scenario: Onboarding cannot be opened without signing in
     When I open the onboarding page directly
     Then I should stay on the sign-in page
