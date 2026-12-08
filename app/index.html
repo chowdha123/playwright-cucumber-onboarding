@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sign in – Onboarding Demo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Sign in</h1>
+    <form id="login-form" novalidate>
+      <label for="login-email">Email</label>
+      <input id="login-email" name="email" type="email" autocomplete="username">
+
+      <label for="login-password">Password</label>
+      <input id="login-password" name="password" type="password" autocomplete="current-password">
+
+      <p id="login-error" class="error" role="alert" hidden></p>
+      <button type="submit">Sign in</button>
+    </form>
+  </main>
+
+  <script>
+    // Demo accounts (not real credentials)
+    const USERS = {
+      'demo@example.com': { password: 'Passw0rd!', locked: false },
+      'locked@example.com': { password: 'Passw0rd!', locked: true }
+    };
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      const error = document.getElementById('login-error');
+      const user = USERS[email];
+
+      let message = '';
+      if (!email || !password) message = 'Email and password are required.';
+      else if (!user || user.password !== password) message = 'Invalid email or password.';
+      else if (user.locked) message = 'Your account is locked. Contact support.';
+
+      if (message) {
+        error.textContent = message;
+        error.hidden = false;
+        return;
+      }
+      sessionStorage.setItem('signedInAs', email);
+      window.location.href = 'onboarding.html';
+    });
+  </script>
+</body>
+</html>

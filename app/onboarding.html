@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Onboarding – Onboarding Demo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card">
+    <p class="progress" aria-live="polite">Step <span id="step-number">1</span> of 3</p>
+
+    <!-- Step 1: Account -->
+    <section id="step-account" data-step="1">
+      <h1>Create your account</h1>
+      <label for="email">Work email</label>
+      <input id="email" type="email">
+      <p class="error" id="email-error" hidden></p>
+
+      <label for="password">Password</label>
+      <input id="password" type="password">
+      <p class="hint">At least 8 characters, including a number.</p>
+      <p class="error" id="password-error" hidden></p>
+
+      <label for="confirm-password">Confirm password</label>
+      <input id="confirm-password" type="password">
+      <p class="error" id="confirm-password-error" hidden></p>
+
+      <button type="button" id="account-next">Continue</button>
+    </section>
+
+    <!-- Step 2: Personal details -->
+    <section id="step-details" data-step="2" hidden>
+      <h1>Tell us about you</h1>
+      <label for="first-name">First name</label>
+      <input id="first-name" type="text">
+      <p class="error" id="first-name-error" hidden></p>
+
+      <label for="last-name">Last name</label>
+      <input id="last-name" type="text">
+      <p class="error" id="last-name-error" hidden></p>
+
+      <label for="phone">Phone number</label>
+      <input id="phone" type="tel">
+      <p class="error" id="phone-error" hidden></p>
+
+      <label for="state">State</label>
+      <select id="state">
+        <option value="">Select a state</option>
+        <option value="NJ">New Jersey</option>
+        <option value="NY">New York</option>
+        <option value="PA">Pennsylvania</option>
+      </select>
+      <p class="error" id="state-error" hidden></p>
+
+      <div class="actions">
+        <button type="button" id="details-back" class="secondary">Back</button>
+        <button type="button" id="details-next">Continue</button>
+      </div>
+    </section>
+
+    <!-- Step 3: Review -->
+    <section id="step-review" data-step="3" hidden>
+      <h1>Review your information</h1>
+      <dl class="summary">
+        <dt>Email</dt><dd id="review-email"></dd>
+        <dt>Name</dt><dd id="review-name"></dd>
+        <dt>Phone</dt><dd id="review-phone"></dd>
+        <dt>State</dt><dd id="review-state"></dd>
+      </dl>
+      <div class="actions">
+        <button type="button" id="review-back" class="secondary">Edit details</button>
+        <button type="button" id="submit">Submit</button>
+      </div>
+    </section>
+
+    <!-- Done -->
+    <section id="step-done" hidden>
+      <h1 id="welcome-message"></h1>
+      <p>Your onboarding is complete.</p>
+    </section>
+  </main>
+
+  <script>
+    // Redirect to sign-in if the user is not signed in
+    if (!sessionStorage.getItem('signedInAs')) {
+      window.location.href = 'index.html';
+    }
+
+    const $ = (id) => document.getElementById(id);
+    const steps = ['step-account', 'step-details', 'step-review'];
+
+    function show(stepId) {
+      ['step-account', 'step-details', 'step-review', 'step-done'].forEach((id) => { $(id).hidden = id !== stepId; });
+      const index = steps.indexOf(stepId);
+      $('step-number').textContent = index >= 0 ? index + 1 : 3;
+      document.querySelector('.progress').hidden = stepId === 'step-done';
+    }
+
+    function setError(fieldId, message) {
+      const el = $(fieldId + '-error');
+      el.textContent = message || '';
+      el.hidden = !message;
+      $(fieldId).setAttribute('aria-invalid', message ? 'true' : 'false');
+      return !message;
+    }
+
+    $('account-next').addEventListener('click', () => {
+      const email = $('email').value.trim();
+      const password = $('password').value;
+      const confirm = $('confirm-password').value;
+      const ok = [
+        setError('email', !email ? 'Email is required.' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'Enter a valid email address.' : ''),
+        setError('password', password.length < 8 || !/\d/.test(password) ? 'Password must be at least 8 characters and include a number.' : ''),
+        setError('confirm-password', confirm !== password ? 'Passwords do not match.' : '')
+      ].every(Boolean);
+      if (ok) show('step-details');
+    });
+
+    $('details-back').addEventListener('click', () => show('step-account'));
+
+    $('details-next').addEventListener('click', () => {
+      const phoneDigits = $('phone').value.replace(/\D/g, '');
+      const ok = [
+        setError('first-name', !$('first-name').value.trim() ? 'First name is required.' : ''),
+        setError('last-name', !$('last-name').value.trim() ? 'Last name is required.' : ''),
+        setError('phone', phoneDigits.length !== 10 ? 'Enter a 10-digit phone number.' : ''),
+        setError('state', !$('state').value ? 'Select a state.' : '')
+      ].every(Boolean);
+      if (!ok) return;
+
+      $('review-email').textContent = $('email').value.trim();
+      $('review-name').textContent = $('first-name').value.trim() + ' ' + $('last-name').value.trim();
+      $('review-phone').textContent = phoneDigits.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3');
+      $('review-state').textContent = $('state').selectedOptions[0].textContent;
+      show('step-review');
+    });
+
+    $('review-back').addEventListener('click', () => show('step-details'));
+
+    $('submit').addEventListener('click', () => {
+      $('welcome-message').textContent = 'Welcome, ' + $('first-name').value.trim() + '!';
+      show('step-done');
+    });
+  </script>
+</body>
+</html>

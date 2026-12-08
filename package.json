@@ -1,0 +1,17 @@
+{
+  "name": "playwright-cucumber-onboarding",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright + Cucumber (BDD) UI automation for a multi-step onboarding flow, written in JavaScript.",
+  "scripts": {
+    "test": "cucumber-js",
+    "test:smoke": "cucumber-js --tags @smoke",
+    "test:headed": "HEADED=true cucumber-js --parallel 1",
+    "test:firefox": "BROWSER=firefox cucumber-js",
+    "test:webkit": "BROWSER=webkit cucumber-js"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^11.0.0",
+    "playwright": "^1.50.0"
+  }
+}
